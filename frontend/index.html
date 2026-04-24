@@ -24,14 +24,14 @@
     </header>
 
     <section class="card input-card">
-      <h2>&#128268; Input Data</h2>
+      <h2>Input Data</h2>
       <p class="card-desc">Enter node relationships as JSON array. Format: <code>["A->B", "A->C"]</code></p>
       <textarea id="data-input" spellcheck="false" placeholder='["A->B", "A->C", "B->D", "C->E", "E->F", "X->Y", "Y->Z", "Z->X", "P->Q", "Q->R"]'></textarea>
       <div class="input-actions">
         <button id="example-btn" class="btn btn-ghost">Load Example</button>
         <button id="clear-btn" class="btn btn-ghost">Clear</button>
       </div>
-      <button id="submit-btn" class="btn btn-primary">&#9654; Process Nodes</button>
+      <button id="submit-btn" class="btn btn-primary">Process Nodes</button>
       <div id="error-box" class="error-box hidden"><span id="error-text"></span></div>
     </section>
 
@@ -39,27 +39,27 @@
 
     <section id="results" class="results hidden">
       <div class="card" id="user-info-card">
-        <h2>&#128100; User Info</h2>
+        <h2>User Info</h2>
         <div class="info-grid" id="user-info"></div>
       </div>
 
       <div class="card" id="summary-card">
-        <h2>&#128202; Summary</h2>
+        <h2>Summary</h2>
         <div class="summary-stats" id="summary-stats"></div>
       </div>
 
       <div class="card" id="hierarchies-card">
-        <h2>&#127795; Hierarchies</h2>
+        <h2>Hierarchies</h2>
         <div id="hierarchies-container" class="hierarchies-grid"></div>
       </div>
 
       <div class="two-col">
-        <div class="card"><h2>&#9888; Invalid Entries</h2><div id="invalid-list" class="tag-list"></div></div>
-        <div class="card"><h2>&#128203; Duplicate Edges</h2><div id="duplicates-list" class="tag-list"></div></div>
+        <div class="card"><h2>Invalid Entries</h2><div id="invalid-list" class="tag-list"></div></div>
+        <div class="card"><h2>Duplicate Edges</h2><div id="duplicates-list" class="tag-list"></div></div>
       </div>
 
       <div class="card">
-        <div class="raw-header"><h2>&#128187; Raw JSON</h2><button id="copy-btn" class="btn btn-ghost btn-sm">Copy</button></div>
+        <div class="raw-header"><h2>Raw JSON</h2><button id="copy-btn" class="btn btn-ghost btn-sm">Copy</button></div>
         <pre id="raw-json" class="code-block"></pre>
       </div>
     </section>
