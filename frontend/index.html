@@ -3,67 +3,44 @@
 <head>
   <meta charset="UTF-8"/>
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>BFHL — Hierarchical Node Processor</title>
-  <meta name="description" content="SRM Full Stack Challenge — Process hierarchical node relationships and visualize trees."/>
-  <link rel="preconnect" href="https://fonts.googleapis.com"/>
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet"/>
+  <title>BFHL</title>
   <link rel="stylesheet" href="style.css"/>
 </head>
 <body>
-  <div class="bg-glow bg-glow-1"></div>
-  <div class="bg-glow bg-glow-2"></div>
+  <div class="container">
+    <h1>BFHL - Node Processor</h1>
 
-  <main id="app">
-    <header class="header">
-      <div class="logo">
-        <div class="logo-icon">&#9670;</div>
-        <div><h1>BFHL</h1><p class="tagline">Hierarchical Node Processor</p></div>
-      </div>
-      <div class="badge">SRM Full Stack Challenge</div>
-    </header>
+    <label for="data-input">Enter JSON array of edges:</label>
+    <textarea id="data-input" rows="5" placeholder='["A->B", "A->C", "B->D"]'></textarea>
 
-    <section class="card input-card">
-      <h2>Input Data</h2>
-      <p class="card-desc">Enter node relationships as JSON array. Format: <code>["A->B", "A->C"]</code></p>
-      <textarea id="data-input" spellcheck="false" placeholder='["A->B", "A->C", "B->D", "C->E", "E->F", "X->Y", "Y->Z", "Z->X", "P->Q", "Q->R"]'></textarea>
-      <div class="input-actions">
-        <button id="example-btn" class="btn btn-ghost">Load Example</button>
-        <button id="clear-btn" class="btn btn-ghost">Clear</button>
-      </div>
-      <button id="submit-btn" class="btn btn-primary">Process Nodes</button>
-      <div id="error-box" class="error-box hidden"><span id="error-text"></span></div>
-    </section>
+    <div class="btns">
+      <button id="example-btn">Load Example</button>
+      <button id="submit-btn">Submit</button>
+      <button id="clear-btn">Clear</button>
+    </div>
 
-    <div id="loader" class="loader hidden"><div class="spinner"></div><p>Processing...</p></div>
+    <p id="error-msg" class="error" hidden></p>
 
-    <section id="results" class="results hidden">
-      <div class="card" id="user-info-card">
-        <h2>User Info</h2>
-        <div class="info-grid" id="user-info"></div>
-      </div>
+    <div id="results" hidden>
+      <h2>User Info</h2>
+      <table id="user-info"></table>
 
-      <div class="card" id="summary-card">
-        <h2>Summary</h2>
-        <div class="summary-stats" id="summary-stats"></div>
-      </div>
+      <h2>Summary</h2>
+      <table id="summary-table"></table>
 
-      <div class="card" id="hierarchies-card">
-        <h2>Hierarchies</h2>
-        <div id="hierarchies-container" class="hierarchies-grid"></div>
-      </div>
+      <h2>Hierarchies</h2>
+      <div id="hierarchies"></div>
 
-      <div class="two-col">
-        <div class="card"><h2>Invalid Entries</h2><div id="invalid-list" class="tag-list"></div></div>
-        <div class="card"><h2>Duplicate Edges</h2><div id="duplicates-list" class="tag-list"></div></div>
-      </div>
+      <h2>Invalid Entries</h2>
+      <p id="invalid-list">None</p>
 
-      <div class="card">
-        <div class="raw-header"><h2>Raw JSON</h2><button id="copy-btn" class="btn btn-ghost btn-sm">Copy</button></div>
-        <pre id="raw-json" class="code-block"></pre>
-      </div>
-    </section>
-  </main>
+      <h2>Duplicate Edges</h2>
+      <p id="duplicates-list">None</p>
+
+      <h2>Raw JSON</h2>
+      <pre id="raw-json"></pre>
+    </div>
+  </div>
   <script src="app.js"></script>
 </body>
 </html>

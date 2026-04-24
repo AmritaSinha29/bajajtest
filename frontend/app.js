@@ -1,7 +1,3 @@
-// ═══════════════════════════════════════════
-// BFHL Frontend — App Logic
-// ═══════════════════════════════════════════
-
 const API_URL = window.location.origin + "/bfhl";
 
 const EXAMPLE_DATA = [
@@ -12,20 +8,13 @@ const EXAMPLE_DATA = [
   "hello", "1->2", "A->"
 ];
 
-// DOM Elements
 const inputEl = document.getElementById("data-input");
 const submitBtn = document.getElementById("submit-btn");
 const exampleBtn = document.getElementById("example-btn");
 const clearBtn = document.getElementById("clear-btn");
-const errorBox = document.getElementById("error-box");
-const errorText = document.getElementById("error-text");
-const loader = document.getElementById("loader");
+const errorMsg = document.getElementById("error-msg");
 const results = document.getElementById("results");
-const copyBtn = document.getElementById("copy-btn");
 
-let lastResponse = null;
-
-// ── Event Listeners ──
 exampleBtn.addEventListener("click", () => {
   inputEl.value = JSON.stringify(EXAMPLE_DATA, null, 2);
   hideError();
@@ -33,51 +22,32 @@ exampleBtn.addEventListener("click", () => {
 
 clearBtn.addEventListener("click", () => {
   inputEl.value = "";
-  results.classList.add("hidden");
+  results.hidden = true;
   hideError();
 });
 
 submitBtn.addEventListener("click", handleSubmit);
 
-inputEl.addEventListener("keydown", (e) => {
-  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) handleSubmit();
-});
-
-copyBtn.addEventListener("click", () => {
-  if (lastResponse) {
-    navigator.clipboard.writeText(JSON.stringify(lastResponse, null, 2));
-    copyBtn.textContent = "Copied!";
-    setTimeout(() => (copyBtn.textContent = "Copy"), 1500);
-  }
-});
-
-// ── Submit Handler ──
 async function handleSubmit() {
   hideError();
-  results.classList.add("hidden");
+  results.hidden = true;
 
   const raw = inputEl.value.trim();
-  if (!raw) {
-    showError("Please enter some data.");
-    return;
-  }
+  if (!raw) return showError("Please enter some data.");
 
   let parsed;
   try {
     parsed = JSON.parse(raw);
   } catch {
-    showError("Invalid JSON. Please enter a valid JSON array.");
-    return;
+    return showError("Invalid JSON. Please enter a valid JSON array.");
   }
 
   if (!Array.isArray(parsed)) {
-    showError("Input must be a JSON array of strings.");
-    return;
+    return showError("Input must be a JSON array of strings.");
   }
 
-  // Show loader
-  loader.classList.remove("hidden");
   submitBtn.disabled = true;
+  submitBtn.textContent = "Processing...";
 
   try {
     const res = await fetch(API_URL, {
@@ -91,137 +61,99 @@ async function handleSubmit() {
       throw new Error(errBody.error || `Server responded with ${res.status}`);
     }
 
-    lastResponse = await res.json();
-    renderResults(lastResponse);
+    const data = await res.json();
+    renderResults(data);
   } catch (err) {
     showError(err.message || "Failed to connect to API.");
   } finally {
-    loader.classList.add("hidden");
     submitBtn.disabled = false;
+    submitBtn.textContent = "Submit";
   }
 }
 
-// ── Render Results ──
 function renderResults(data) {
-  // User Info
+  // User Info Table
   document.getElementById("user-info").innerHTML = `
-    ${infoItem("User ID", data.user_id)}
-    ${infoItem("Email", data.email_id)}
-    ${infoItem("Roll Number", data.college_roll_number)}
+    <tr><th>User ID</th><td>${esc(data.user_id)}</td></tr>
+    <tr><th>Email</th><td>${esc(data.email_id)}</td></tr>
+    <tr><th>Roll Number</th><td>${esc(data.college_roll_number)}</td></tr>
   `;
 
-  // Summary
+  // Summary Table
   const s = data.summary;
-  document.getElementById("summary-stats").innerHTML = `
-    <div class="stat-card">
-      <div class="stat-value color-green">${s.total_trees}</div>
-      <div class="stat-label">Valid Trees</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value color-red">${s.total_cycles}</div>
-      <div class="stat-label">Cycles</div>
-    </div>
-    <div class="stat-card">
-      <div class="stat-value color-blue">${s.largest_tree_root || "—"}</div>
-      <div class="stat-label">Largest Root</div>
-    </div>
+  document.getElementById("summary-table").innerHTML = `
+    <tr><th>Total Trees</th><td>${s.total_trees}</td></tr>
+    <tr><th>Total Cycles</th><td>${s.total_cycles}</td></tr>
+    <tr><th>Largest Tree Root</th><td>${esc(s.largest_tree_root || "None")}</td></tr>
   `;
 
   // Hierarchies
-  const hContainer = document.getElementById("hierarchies-container");
-  hContainer.innerHTML = data.hierarchies.map((h, i) => {
-    const isCycle = h.has_cycle === true;
-    const typeClass = isCycle ? "cycle" : "tree";
-    const pills = [
-      `<span class="pill pill-root">Root: ${h.root}</span>`,
-      isCycle
-        ? `<span class="pill pill-cycle">⟳ Cycle</span>`
-        : `<span class="pill pill-depth">Depth: ${h.depth}</span>`,
-    ].join("");
-
-    const treeView = isCycle
-      ? `<div class="tree-view"><span style="color:var(--red)">Cycle detected — no tree structure</span></div>`
-      : `<div class="tree-view">${renderTree(h.tree, 0)}</div>`;
-
+  document.getElementById("hierarchies").innerHTML = data.hierarchies.map((h, i) => {
+    let details = h.has_cycle ? "Has Cycle: True" : `Depth: ${h.depth}`;
+    let treeView = h.has_cycle ? "Cycle detected - no tree structure" : renderTree(h.tree, 0);
     return `
-      <div class="hierarchy-item ${typeClass}" style="animation-delay:${i * 0.08}s">
-        <div class="hierarchy-meta">${pills}</div>
-        ${treeView}
-      </div>`;
+      <div class="hierarchy-box">
+        <h3>Root: ${esc(h.root)} | ${details}</h3>
+        <pre>${treeView}</pre>
+      </div>
+    `;
   }).join("");
 
-  // Invalid Entries
-  const invalidList = document.getElementById("invalid-list");
-  invalidList.innerHTML = data.invalid_entries.length
-    ? data.invalid_entries.map(e => `<span class="tag tag-red">${esc(e || '""')}</span>`).join("")
-    : `<span class="tag-dim">None</span>`;
+  // Invalid
+  document.getElementById("invalid-list").innerHTML = data.invalid_entries.length > 0 
+    ? data.invalid_entries.map(e => `<span class="tag">${esc(e || '""')}</span>`).join("")
+    : "None";
 
-  // Duplicate Edges
-  const dupList = document.getElementById("duplicates-list");
-  dupList.innerHTML = data.duplicate_edges.length
-    ? data.duplicate_edges.map(e => `<span class="tag tag-amber">${esc(e)}</span>`).join("")
-    : `<span class="tag-dim">None</span>`;
+  // Duplicates
+  document.getElementById("duplicates-list").innerHTML = data.duplicate_edges.length > 0
+    ? data.duplicate_edges.map(e => `<span class="tag">${esc(e)}</span>`).join("")
+    : "None";
 
   // Raw JSON
   document.getElementById("raw-json").textContent = JSON.stringify(data, null, 2);
 
-  results.classList.remove("hidden");
-
-  // Scroll to results
-  results.scrollIntoView({ behavior: "smooth", block: "start" });
+  results.hidden = false;
 }
 
-// ── Tree Renderer (ASCII-style) ──
+// ASCII Tree Rendering
 function renderTree(obj, depth) {
   const keys = Object.keys(obj);
   if (keys.length === 0) return "";
 
-  let html = "";
+  let str = "";
   keys.forEach((key, i) => {
     const isLast = i === keys.length - 1;
     const prefix = depth === 0 ? "" : repeat("│   ", depth - 1) + (isLast ? "└── " : "├── ");
-    html += `<div>${spanBranch(prefix)}<span class="node">${esc(key)}</span></div>`;
-
-    const children = obj[key];
-    const childKeys = Object.keys(children);
-    if (childKeys.length > 0) {
-      const childObj = children;
-      const childHtml = renderTreeInner(childObj, depth + 1, depth === 0 ? "" : repeat("│   ", depth - 1) + (isLast ? "    " : "│   "));
-      html += childHtml;
+    str += prefix + key + "\n";
+    
+    if (Object.keys(obj[key]).length > 0) {
+      str += renderTreeInner(obj[key], depth + 1, depth === 0 ? "" : repeat("│   ", depth - 1) + (isLast ? "    " : "│   "));
     }
   });
-  return html;
+  return str;
 }
 
 function renderTreeInner(obj, depth, parentPrefix) {
   const keys = Object.keys(obj);
-  let html = "";
+  let str = "";
   keys.forEach((key, i) => {
     const isLast = i === keys.length - 1;
-    const connector = isLast ? "└── " : "├── ";
-    const line = parentPrefix + connector;
-    html += `<div>${spanBranch(line)}<span class="node">${esc(key)}</span></div>`;
-
-    const children = obj[key];
-    if (Object.keys(children).length > 0) {
-      const nextPrefix = parentPrefix + (isLast ? "    " : "│   ");
-      html += renderTreeInner(children, depth + 1, nextPrefix);
+    str += parentPrefix + (isLast ? "└── " : "├── ") + key + "\n";
+    if (Object.keys(obj[key]).length > 0) {
+      str += renderTreeInner(obj[key], depth + 1, parentPrefix + (isLast ? "    " : "│   "));
     }
   });
-  return html;
-}
-
-// ── Helpers ──
-function infoItem(label, value) {
-  return `<div class="info-item"><div class="label">${label}</div><div class="value">${esc(value)}</div></div>`;
+  return str;
 }
 
 function showError(msg) {
-  errorText.textContent = msg;
-  errorBox.classList.remove("hidden");
+  errorMsg.textContent = msg;
+  errorMsg.hidden = false;
 }
 
-function hideError() { errorBox.classList.add("hidden"); }
+function hideError() {
+  errorMsg.hidden = true;
+}
 
 function esc(str) {
   const d = document.createElement("div");
@@ -231,8 +163,4 @@ function esc(str) {
 
 function repeat(str, n) {
   return str.repeat(Math.max(0, n));
-}
-
-function spanBranch(str) {
-  return str ? `<span class="branch">${esc(str)}</span>` : "";
 }
